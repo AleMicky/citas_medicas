@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Registro — Citas Médicas
+{% endblock %}
+
+{% block content %}
+
+<div class="app-auth-page app-auth-page--register">
+    <div class="row g-0 app-auth-split">
+        <div
+            class="col-lg-5 app-auth-side app-auth-side--register text-white d-none d-lg-flex flex-column justify-content-between p-4 p-xl-5"
+        >
+            <div class="app-auth-side-inner">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="app-auth-logo-mark text-white">
+                        <i class="bi bi-heart-pulse"></i>
+                    </span>
+                    <div>
+                        <div class="small text-white-50 text-uppercase fw-semibold app-kicker">
+                            Nuevo usuario
+                        </div>
+                        <div class="fs-5 fw-bold">
+                            Sumate al sistema
+                        </div>
+                    </div>
+                </div>
+                <h2 class="h4 fw-semibold mb-3 lh-sm">
+                    Registrate y empezá a cargar tu consultorio
+                </h2>
+                <ul class="list-unstyled app-auth-list small mb-0">
+                    <li>
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        Un solo correo por cuenta
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        Contraseña segura (mín. 6 caracteres)
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        Acceso al panel de gestión y reportes
+                    </li>
+                </ul>
+            </div>
+            <p class="app-auth-side-inner small text-white-50 mb-0 mt-4">
+                © Citas Médicas
+            </p>
+        </div>
+
+        <div class="col-lg-7 bg-white">
+            <div
+                class="d-lg-none app-auth-side app-auth-side--register app-auth-side--compact text-white text-center px-3"
+            >
+                <div class="app-auth-side-inner py-2">
+                    <span class="app-auth-logo-mark text-white mb-2">
+                        <i class="bi bi-person-plus"></i>
+                    </span>
+                    <div class="fw-bold fs-5">
+                        Crear cuenta
+                    </div>
+                    <div class="small text-white-50">
+                        Completá el formulario
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-auth-form-area">
+                <p class="small text-success fw-semibold text-uppercase app-kicker mb-2">
+                    Registro
+                </p>
+                <h1 class="h3 app-auth-form-title text-dark mb-2">
+                    Crear cuenta
+                </h1>
+                <p class="text-muted mb-4">
+                    Completá los campos. Luego podrás iniciar sesión con el mismo correo.
+                </p>
+
+                <form method="POST" novalidate id="registerForm">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label fw-medium">
+                            Nombre completo
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-3 text-muted">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input
+                                type="text"
+                                id="nombre"
+                                name="nombre"
+                                class="form-control border-start-0 rounded-end-3 ps-0"
+                                placeholder="Tu nombre"
+                                autocomplete="name"
+                                required
+                            >
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-medium">
+                            Correo electrónico
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-3 text-muted">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                class="form-control border-start-0 rounded-end-3 ps-0"
+                                placeholder="nombre@correo.com"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-medium">
+                            Contraseña
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-3 text-muted">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="form-control border-start-0 rounded-end-3 ps-0"
+                                placeholder="Mínimo 6 caracteres"
+                                autocomplete="new-password"
+                                required
+                            >
+                        </div>
+                        <div class="form-text">
+                            Usá una contraseña que no reutilices en otros sitios.
+                        </div>
+                    </div>
+                    <button
+                        type="submit"
+                        class="btn w-100 rounded-3 app-auth-btn-submit app-auth-btn-submit--register mb-3"
+                    >
+                        <i class="bi bi-check2-circle me-2"></i>
+                        Registrarse
+                    </button>
+                </form>
+
+                <p class="text-center text-muted small mb-3">
+                    ¿Ya tenés cuenta?
+                    <a href="{{ url_for('auth.login') }}" class="link-success fw-semibold link-offset-2">
+                        Iniciar sesión
+                    </a>
+                </p>
+
+                <p class="app-auth-trust text-center mb-0">
+                    <i class="bi bi-info-circle text-primary me-1"></i>
+                    Al registrarte aceptás el uso interno del sistema según las políticas de tu institución.
+                </p>
+                <p class="text-center mt-3 mb-0">
+                    <a href="{{ url_for('auth.index') }}" class="small text-muted text-decoration-none">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Volver al inicio
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

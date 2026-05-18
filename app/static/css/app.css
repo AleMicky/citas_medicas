@@ -1,0 +1,361 @@
+:root {
+    --app-radius: 0.85rem;
+    --app-radius-sm: 0.5rem;
+    --app-shadow: 0 0.35rem 1.25rem rgba(13, 110, 253, 0.08);
+    --app-shadow-sm: 0 0.15rem 0.6rem rgba(15, 23, 42, 0.06);
+    --app-border: rgba(15, 23, 42, 0.09);
+    --app-border-strong: rgba(15, 23, 42, 0.12);
+}
+
+/* ---------- Layout ---------- */
+.app-main {
+    min-height: calc(100vh - 4rem);
+}
+
+.app-footer {
+    border-top: 1px solid var(--app-border);
+    margin-top: auto;
+}
+
+/* ---------- Cabeceras de página ---------- */
+.app-page-header {
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--app-border);
+}
+
+.app-section-title {
+    font-weight: 600;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--app-border);
+}
+
+/* ---------- Tarjetas (forma clara sobre fondo gris) ---------- */
+main .card.border-0.shadow-sm,
+main .card.border-0.shadow {
+    border: 1px solid var(--app-border) !important;
+    background-color: #fff;
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow-sm) !important;
+}
+
+main .card.shadow-sm:not(.border-0) {
+    border-radius: var(--app-radius);
+    border: 1px solid var(--app-border);
+}
+
+/* Tablas dentro de tarjeta */
+.app-table-wrap .table {
+    margin-bottom: 0;
+}
+
+.app-table-wrap thead th {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bs-secondary);
+    border-bottom-width: 1px;
+    white-space: nowrap;
+}
+
+.app-table-wrap tbody td {
+    vertical-align: middle;
+    border-color: rgba(0, 0, 0, 0.05);
+}
+
+.app-table-wrap tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* ---------- Formularios ---------- */
+main .form-control,
+main .form-select {
+    border-color: var(--app-border-strong);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+main .form-control:hover,
+main .form-select:hover {
+    border-color: rgba(var(--bs-primary-rgb), 0.35);
+}
+
+main .form-control:focus,
+main .form-select:focus {
+    border-color: rgba(var(--bs-primary-rgb), 0.55);
+    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.12);
+}
+
+main .form-label {
+    color: var(--bs-emphasis-color);
+}
+
+textarea.form-control {
+    min-height: 6rem;
+}
+
+main .input-group:focus-within .input-group-text,
+main .input-group:focus-within .form-control {
+    border-color: rgba(var(--bs-primary-rgb), 0.55);
+}
+
+main .input-group:focus-within .form-control {
+    box-shadow: none;
+}
+
+main .input-group .form-control:focus {
+    box-shadow: none;
+}
+
+/* Encabezados de formulario en tarjeta */
+.app-form-card .card-header {
+    background: linear-gradient(
+        180deg,
+        rgba(var(--bs-primary-rgb), 0.06) 0%,
+        #fff 100%
+    ) !important;
+    border-bottom: 1px solid var(--app-border) !important;
+}
+
+/* ---------- Migas de pan ---------- */
+.app-breadcrumb {
+    padding: 0.5rem 1rem;
+    background: #fff;
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-sm);
+    box-shadow: var(--app-shadow-sm);
+}
+
+.app-breadcrumb .breadcrumb {
+    margin-bottom: 0;
+}
+
+/* ---------- Alertas / estados vacíos ---------- */
+.app-alert {
+    border-radius: var(--app-radius) !important;
+    border: 1px solid transparent;
+}
+
+.app-empty {
+    border: 1px dashed var(--app-border-strong);
+    border-radius: var(--app-radius);
+    background: #fff;
+}
+
+/* ---------- Botones en grupo (acciones tabla) ---------- */
+.app-table-wrap .btn-group .btn {
+    min-width: 2.25rem;
+}
+
+/* ---------- Navbar ---------- */
+.navbar.app-navbar {
+    box-shadow: 0 0.125rem 0.75rem rgba(15, 23, 42, 0.12);
+}
+
+.navbar.app-navbar .nav-link {
+    border-radius: var(--app-radius-sm);
+}
+
+.navbar.app-navbar .nav-link:hover,
+.navbar.app-navbar .nav-link:focus {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Utilidades existentes ---------- */
+.app-page-title {
+    letter-spacing: -0.02em;
+}
+
+.app-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    height: 100%;
+}
+
+.app-card-link .card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border-radius: var(--app-radius);
+}
+
+.app-card-link:hover .card {
+    transform: translateY(-2px);
+    box-shadow: var(--app-shadow);
+}
+
+.app-table-wrap {
+    border-radius: var(--app-radius);
+    overflow: hidden;
+}
+
+.app-badge-estado {
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+}
+
+.app-kicker {
+    letter-spacing: 0.06em;
+}
+
+/* ---------- Reportes / gráficos ---------- */
+.app-chart-card .card-body {
+    min-height: 280px;
+}
+
+/* ---------- Auth (login / registro) ---------- */
+.app-auth-page {
+    padding-top: 0.25rem;
+    padding-bottom: 0.5rem;
+}
+
+.app-auth-page--login {
+    background: radial-gradient(
+            ellipse 120% 80% at 50% -30%,
+            rgba(13, 110, 253, 0.14),
+            transparent 55%
+        ),
+        linear-gradient(180deg, #f0f4fb 0%, #f8f9fa 45%, #f8f9fa 100%);
+}
+
+.app-auth-page--register {
+    background: radial-gradient(
+            ellipse 120% 80% at 50% -30%,
+            rgba(25, 135, 84, 0.12),
+            transparent 55%
+        ),
+        linear-gradient(180deg, #ecf7f1 0%, #f8f9fa 45%, #f8f9fa 100%);
+}
+
+.app-auth-split {
+    max-width: 56rem;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 1.15rem;
+    overflow: hidden;
+    border: 1px solid var(--app-border);
+    box-shadow: 0 1rem 2.5rem rgba(15, 23, 42, 0.1);
+    background: #fff;
+}
+
+.app-auth-side {
+    position: relative;
+    min-height: 14rem;
+    overflow: hidden;
+}
+
+@media (min-width: 992px) {
+    .app-auth-side {
+        min-height: 26rem;
+    }
+}
+
+.app-auth-side--compact {
+    min-height: 0 !important;
+}
+
+.app-auth-side--login {
+    background: linear-gradient(155deg, #0d6efd 0%, #0b5ed7 42%, #052c65 100%);
+}
+
+.app-auth-side--register {
+    background: linear-gradient(155deg, #198754 0%, #157347 42%, #0a3622 100%);
+}
+
+.app-auth-side::before,
+.app-auth-side::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.app-auth-side::before {
+    width: 18rem;
+    height: 18rem;
+    background: rgba(255, 255, 255, 0.07);
+    top: -6rem;
+    right: -5rem;
+}
+
+.app-auth-side::after {
+    width: 12rem;
+    height: 12rem;
+    background: rgba(255, 255, 255, 0.05);
+    bottom: -4rem;
+    left: -3rem;
+}
+
+.app-auth-side-inner {
+    position: relative;
+    z-index: 1;
+}
+
+.app-auth-logo-mark {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 0.9rem;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+}
+
+.app-auth-list li {
+    padding-left: 0.25rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.92;
+}
+
+.app-auth-list li i {
+    opacity: 0.95;
+}
+
+.app-auth-form-area {
+    padding: 1.75rem 1.5rem 2rem;
+}
+
+@media (min-width: 992px) {
+    .app-auth-form-area {
+        padding: 2.5rem 2.75rem 2.75rem;
+    }
+}
+
+.app-auth-form-title {
+    letter-spacing: -0.03em;
+    font-weight: 700;
+}
+
+.app-auth-trust {
+    font-size: 0.8rem;
+    color: var(--bs-secondary);
+}
+
+.app-auth-mobile-hero {
+    border-radius: 1.15rem 1.15rem 0 0;
+}
+
+.app-auth-btn-submit {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+}
+
+.app-auth-btn-submit--register {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    border: none;
+    color: #fff;
+}
+
+.app-auth-btn-submit--register:hover {
+    background: linear-gradient(135deg, #157347 0%, #146c43 100%);
+    color: #fff;
+}
+
+.app-auth-btn-submit--register:focus-visible {
+    outline: 0.2rem solid rgba(25, 135, 84, 0.45);
+    outline-offset: 0.15rem;
+}
