@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Pacientes — Citas Médicas
+{% endblock %}
+
+{% block content %}
+
+<div class="app-page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+        <h1 class="h3 app-page-title mb-1">
+            <i class="bi bi-people text-primary me-2"></i>
+            Pacientes
+        </h1>
+        <p class="text-muted mb-0">
+            Personas atendidas en el sistema.
+        </p>
+    </div>
+    <a href="{{ url_for('pacientes.crear') }}" class="btn btn-primary rounded-pill px-4">
+        <i class="bi bi-plus-lg me-1"></i>
+        Nuevo paciente
+    </a>
+</div>
+
+{% if pacientes %}
+<div class="card border-0 shadow-sm app-table-wrap">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Nombre</th>
+                    <th>CI</th>
+                    <th>Teléfono</th>
+                    <th>Dirección</th>
+                    <th class="text-end pe-4" style="width: 9rem;">
+                        Acciones
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pacientes %}
+                <tr>
+                    <td class="ps-4 fw-medium">
+                        {{ p.nombre }}
+                    </td>
+                    <td class="text-muted">
+                        {{ p.ci or '—' }}
+                    </td>
+                    <td class="text-muted">
+                        {{ p.telefono or '—' }}
+                    </td>
+                    <td class="text-muted small">
+                        {{ p.direccion or '—' }}
+                    </td>
+                    <td class="text-end pe-4">
+                        <div class="btn-group btn-group-sm">
+                            <a
+                                href="{{ url_for('pacientes.editar', paciente_id=p.id) }}"
+                                class="btn btn-outline-primary"
+                                title="Editar"
+                            >
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form
+                                method="POST"
+                                action="{{ url_for('pacientes.eliminar', paciente_id=p.id) }}"
+                                class="d-inline"
+                                onsubmit="return confirm('¿Eliminar este paciente?');"
+                            >
+                                <button type="submit" class="btn btn-outline-danger" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info app-alert shadow-sm d-flex align-items-center gap-3 app-empty py-4 px-4">
+    <i class="bi bi-info-circle fs-4"></i>
+    <div>
+        No hay pacientes registrados.
+        <a href="{{ url_for('pacientes.crear') }}" class="alert-link">
+            Registrar uno
+        </a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
