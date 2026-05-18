@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if cita %}Editar cita{% else %}Nueva cita{% endif %} — Citas Médicas
+{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="app-breadcrumb mb-4">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+            <a href="{{ url_for('citas.index') }}">Citas</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+            {% if cita %}Editar{% else %}Nueva{% endif %}
+        </li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden app-form-card">
+            <div class="card-header bg-white border-0 py-4 px-4">
+                <h1 class="h4 app-page-title mb-0">
+                    <i class="bi bi-calendar-plus text-primary me-2"></i>
+                    {% if cita %}Editar cita{% else %}Nueva cita{% endif %}
+                </h1>
+            </div>
+            <div class="card-body px-4 pb-4">
+                {% if not pacientes or not medicos %}
+                <div class="alert alert-warning app-alert shadow-sm rounded-3 border-0 mb-4">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Se requiere al menos un
+                    {% if not pacientes %}
+                    <a href="{{ url_for('pacientes.crear') }}" class="alert-link">paciente</a>
+                    {% endif %}
+                    {% if not pacientes and not medicos %} y {% endif %}
+                    {% if not medicos %}
+                    <a href="{{ url_for('medicos.crear') }}" class="alert-link">médico</a>
+                    {% endif %}
+                    para agendar una cita.
+                </div>
+                {% endif %}
+                <form method="POST" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="fecha" class="form-label fw-medium">
+                                Fecha y hora
+                            </label>
+                            <input
+                                type="datetime-local"
+                                class="form-control form-control-lg rounded-3"
+                                id="fecha"
+                                name="fecha"
+                                required
+                                {% if cita %}
+                                value="{{ cita.fecha.strftime('%Y-%m-%dT%H:%M') }}"
+                                {% endif %}
+                                {% if not pacientes or not medicos %}disabled{% endif %}
+                            >
+                        </div>
+                        <div class="col-md-6">
+                            <label for="estado" class="form-label fw-medium">
+                                Estado
+                            </label>
+                            <select
+                                class="form-select form-select-lg rounded-3"
+                                id="estado"
+                                name="estado"
+                                {% if not pacientes or not medicos %}disabled{% endif %}
+                            >
+                                {% for s in estados %}
+                                <option
+                                    value="{{ s }}"
+                                    {% if cita and cita.estado == s %}selected{% elif not cita and s == 'Pendiente' %}selected{% endif %}
+                                >
+                                    {{ s }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="paciente_id" class="form-label fw-medium">
+                                Paciente
+                            </label>
+                            <select
+                                class="form-select rounded-3"
+                                id="paciente_id"
+                                name="paciente_id"
+                                required
+                                {% if not pacientes or not medicos %}disabled{% endif %}
+                            >
+                                <option value="">
+                                    Seleccionar…
+                                </option>
+                                {% for p in pacientes %}
+                                <option
+                                    value="{{ p.id }}"
+                                    {% if cita and cita.paciente_id == p.id %}selected{% endif %}
+                                >
+                                    {{ p.nombre }}{% if p.ci %} — CI {{ p.ci }}{% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="medico_id" class="form-label fw-medium">
+                                Médico
+                            </label>
+                            <select
+                                class="form-select rounded-3"
+                                id="medico_id"
+                                name="medico_id"
+                                required
+                                {% if not pacientes or not medicos %}disabled{% endif %}
+                            >
+                                <option value="">
+                                    Seleccionar…
+                                </option>
+                                {% for m in medicos %}
+                                <option
+                                    value="{{ m.id }}"
+                                    {% if cita and cita.medico_id == m.id %}selected{% endif %}
+                                >
+                                    {{ m.nombre }} — {{ m.especialidad.nombre }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button
+                            type="submit"
+                            class="btn btn-primary rounded-pill px-4"
+                            {% if not pacientes or not medicos %}disabled{% endif %}
+                        >
+                            <i class="bi bi-check2-circle me-1"></i>
+                            Guardar
+                        </button>
+                        <a href="{{ url_for('citas.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
