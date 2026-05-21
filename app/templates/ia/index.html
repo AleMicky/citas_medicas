@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Análisis IA — Citas Médicas
+{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="app-page-header d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <div>
+        <h1 class="h3 app-page-title mb-1">
+            <i class="bi bi-robot text-primary me-2"></i>
+            Análisis y recomendaciones con IA
+        </h1>
+        <p class="text-muted mb-0">
+            OpenAI analiza estadísticas del sistema y sugiere acciones para la operación de la clínica.
+        </p>
+    </div>
+    <a href="{{ url_for('auth.dashboard') }}" class="btn btn-outline-secondary rounded-pill">
+        <i class="bi bi-arrow-left me-1"></i>
+        Volver al inicio
+    </a>
+</div>
+
+{% if not ia_configurada %}
+<div class="alert alert-warning shadow-sm rounded-4 border-0">
+    <i class="bi bi-key me-2"></i>
+    <strong>API no configurada.</strong>
+    Agregá <code>OPENAI_API_KEY</code> en tu archivo <code>.env</code>
+    (clave en
+    <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">
+        platform.openai.com
+    </a>).
+</div>
+{% endif %}
+
+<form method="post" class="card border-0 shadow-sm rounded-4 mb-4 app-form-card overflow-hidden" id="form-ia">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <h2 class="h6 mb-0 text-secondary">
+            <i class="bi bi-sliders text-primary me-2"></i>
+            Criterios del análisis
+        </h2>
+    </div>
+    <div class="card-body row g-3 align-items-end px-4 py-4">
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label for="desde" class="form-label fw-medium mb-1">Desde (citas)</label>
+            <input
+                type="date"
+                class="form-control rounded-3"
+                id="desde"
+                name="desde"
+                value="{{ desde }}"
+            >
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label for="hasta" class="form-label fw-medium mb-1">Hasta (citas)</label>
+            <input
+                type="date"
+                class="form-control rounded-3"
+                id="hasta"
+                name="hasta"
+                value="{{ hasta }}"
+            >
+        </div>
+        <div class="col-md-4 col-lg-auto d-flex flex-wrap gap-2">
+            <button
+                type="submit"
+                class="btn btn-primary rounded-pill px-4"
+                {% if not ia_configurada %}disabled{% endif %}
+                id="btn-generar"
+            >
+                <i class="bi bi-stars me-1"></i>
+                Generar análisis
+            </button>
+            <a
+                href="{{ url_for('ia.index') }}"
+                class="btn btn-outline-secondary rounded-pill"
+            >
+                Limpiar
+            </a>
+        </div>
+        <div class="col-12">
+            <p class="text-muted small mb-0">
+                Sin fechas se analizan todas las citas del historial. Los datos enviados a la IA
+                son agregados (conteos y rankings), sin datos personales identificables.
+                La generación suele tardar <strong>10–25 s</strong> según el modelo.
+            </p>
+        </div>
+    </div>
+</form>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h2 class="h6 mb-0 text-secondary">
+                    <i class="bi bi-database text-primary me-2"></i>
+                    Datos enviados al modelo
+                </h2>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <ul class="list-unstyled small mb-3">
+                    <li class="mb-2">
+                        <span class="text-muted">Especialidades:</span>
+                        <strong>{{ snapshot.catalogo.especialidades }}</strong>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-muted">Médicos:</span>
+                        <strong>{{ snapshot.catalogo.medicos }}</strong>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-muted">Pacientes:</span>
+                        <strong>{{ snapshot.catalogo.pacientes }}</strong>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-muted">Citas en criterio:</span>
+                        <strong>{{ snapshot.citas_en_criterio }}</strong>
+                    </li>
+                    <li>
+                        <span class="text-muted">Citas próx. 7 días:</span>
+                        <strong>{{ snapshot.alertas_operativas.citas_proximas_7_dias_pendiente_o_confirmada }}</strong>
+                    </li>
+                </ul>
+                <details class="small">
+                    <summary class="text-primary fw-medium cursor-pointer">
+                        Ver JSON completo
+                    </summary>
+                    <pre class="bg-light rounded-3 p-3 mt-2 mb-0 small overflow-auto" style="max-height: 280px;">{{ snapshot_json }}</pre>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <h2 class="h6 mb-0 text-secondary">
+                    <i class="bi bi-lightbulb text-primary me-2"></i>
+                    Informe generado por OpenAI
+                </h2>
+                {% if analisis %}
+                <span class="badge text-bg-success-subtle text-success border">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Listo
+                </span>
+                {% endif %}
+            </div>
+            <div class="card-body px-4 pb-4">
+                {% if analisis %}
+                <div id="ia-analisis" class="ia-markdown prose"></div>
+                {% elif error_ia %}
+                <p class="text-danger mb-0">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    {{ error_ia }}
+                </p>
+                {% else %}
+                <p class="text-muted mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Elegí un rango de fechas (opcional) y pulsá
+                    <strong>Generar análisis</strong> para obtener hallazgos y recomendaciones.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% if analisis %}
+<script>
+(function () {
+    const el = document.getElementById("ia-analisis");
+    if (el && typeof marked !== "undefined") {
+        el.innerHTML = marked.parse({{ analisis | tojson }});
+    }
+})();
+</script>
+{% endif %}
+<script>
+document.getElementById("form-ia")?.addEventListener("submit", function () {
+    const btn = document.getElementById("btn-generar");
+    if (btn && !btn.disabled) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generando…';
+    }
+});
+</script>
+{% endblock %}

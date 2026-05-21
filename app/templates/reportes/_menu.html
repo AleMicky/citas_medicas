@@ -1,0 +1,24 @@
+{# Menú compacto de reportes (solo títulos) — incluir en páginas de reportes #}
+<nav class="app-report-nav nav nav-pills flex-wrap gap-2 mb-4" aria-label="Reportes">
+    <a
+        class="nav-link {% if reporte_activo == 1 %}active{% endif %}"
+        href="{{ url_for('reportes.index') }}"
+    >
+        <i class="bi bi-clipboard-data me-1"></i>
+        Reporte 1 — Análisis general
+    </a>
+    <a
+        class="nav-link {% if reporte_activo == 2 %}active{% endif %}"
+        href="{{ url_for('reportes.tendencias') }}"
+    >
+        <i class="bi bi-activity me-1"></i>
+        Reporte 2 — Tendencias
+    </a>
+    <a
+        class="nav-link {% if reporte_activo == 3 %}active{% endif %}"
+        href="{{ url_for('reportes.prediccion') }}"
+    >
+        <i class="bi bi-stars me-1"></i>
+        Reporte 3 — Predicción IA
+    </a>
+</nav>

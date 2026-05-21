@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Reporte 1 — Análisis General — Citas Médicas
+{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+{% set reporte_activo = 1 %}
+{% include "reportes/_menu.html" %}
+
+<div class="app-page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+    <h1 class="h3 app-page-title mb-0">
+        Reporte 1 – Análisis General del Sistema
+    </h1>
+    <a href="{{ url_for('auth.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">
+        <i class="bi bi-arrow-left me-1"></i>
+        Inicio
+    </a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm rounded-4 mb-4 app-form-card overflow-hidden">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <h2 class="h6 mb-0 text-secondary">
+            <i class="bi bi-calendar-range text-primary me-2"></i>
+            Período de análisis (reservas / citas)
+        </h2>
+    </div>
+    <div class="card-body row g-3 align-items-end px-4 py-4">
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label for="desde" class="form-label fw-medium mb-1">Desde</label>
+            <input type="date" class="form-control rounded-3" id="desde" name="desde" value="{{ desde }}">
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label for="hasta" class="form-label fw-medium mb-1">Hasta</label>
+            <input type="date" class="form-control rounded-3" id="hasta" name="hasta" value="{{ hasta }}">
+        </div>
+        <div class="col-md-4 col-lg-auto d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-funnel me-1"></i>
+                Aplicar
+            </button>
+            <a href="{{ url_for('reportes.index') }}" class="btn btn-outline-secondary rounded-pill">
+                Limpiar
+            </a>
+            <button
+                type="button"
+                class="btn btn-outline-primary rounded-pill"
+                id="btn-ultimo-ano"
+                data-desde="{{ default_desde }}"
+                data-hasta="{{ hoy.isoformat() }}"
+            >
+                Último año
+            </button>
+        </div>
+    </div>
+</form>
+
+<h2 class="h5 app-section-title text-secondary">
+    <i class="bi bi-speedometer2 me-2"></i>
+    Métricas generales
+</h2>
+
+<div class="row g-3 mb-4">
+    {% for m in metricas_generales %}
+    <div class="col-sm-6 col-xl-4">
+        <div class="card border-0 shadow-sm h-100 rounded-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="rounded-3 bg-primary-subtle text-primary p-2">
+                        <i class="bi {{ m.icono }} fs-5"></i>
+                    </span>
+                </div>
+                <p class="text-muted small mb-1">{{ m.titulo }}</p>
+                <p class="h4 mb-0 fw-semibold text-truncate" title="{{ m.valor }}">
+                    {{ m.valor }}
+                </p>
+                {% if m.subvalor %}
+                <p class="small text-primary mb-0 mt-1">{{ m.subvalor }}</p>
+                {% endif %}
+                <p class="text-muted small mb-0 mt-2">{{ m.descripcion }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 class="h5 app-section-title text-secondary">
+    <i class="bi bi-graph-up me-2"></i>
+    Gráfica principal — Evolución de reservas
+</h2>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4 app-chart-card overflow-hidden border-start border-primary border-4">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <h3 class="h6 mb-0">
+            Citas agendadas por mes
+            {% if desde or hasta %}
+            <span class="text-muted fw-normal">(período filtrado)</span>
+            {% endif %}
+        </h3>
+    </div>
+    <div class="card-body px-4 pb-4">
+        <div style="height: 380px;">
+            <canvas id="chartPrincipal"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100 app-chart-card overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">
+                    <i class="bi bi-bar-chart-fill text-primary me-2"></i>
+                    Reservas por estado
+                </h3>
+            </div>
+            <div class="card-body">
+                <div style="max-height: 300px;">
+                    <canvas id="chartEstados"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100 app-chart-card overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">
+                    <i class="bi bi-pie-chart-fill text-primary me-2"></i>
+                    Servicios más solicitados (especialidad)
+                </h3>
+            </div>
+            <div class="card-body">
+                <div style="max-height: 300px;">
+                    <canvas id="chartEspecialidades"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 app-section-title text-secondary">
+    <i class="bi bi-table me-2"></i>
+    Tabla de indicadores del sistema
+</h2>
+
+<div class="card border-0 shadow-sm app-table-wrap mb-4 rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Indicador</th>
+                    <th class="text-end">Valor</th>
+                    <th class="pe-4">Tipo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in tabla_principal %}
+                <tr>
+                    <td class="ps-4">{{ fila.indicador }}</td>
+                    <td class="text-end fw-semibold">{{ fila.valor }}</td>
+                    <td class="text-muted pe-4">{{ fila.tipo }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-light border-top text-muted small py-3 px-4">
+        Reservas en agrupaciones y gráficas:
+        <strong>{{ total_citas_filtradas }}</strong>
+        {% if desde or hasta %}(rango aplicado){% else %}(sin filtro: histórico completo){% endif %}
+    </div>
+</div>
+
+<h2 class="h5 app-section-title text-secondary">
+    <i class="bi bi-robot me-2"></i>
+    Análisis automático generado por IA
+</h2>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+    <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="h6 mb-0 text-secondary">
+            Interpretación de métricas (OpenAI)
+        </span>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            {% if ia_desde_cache and analisis_ia %}
+            <span class="badge text-bg-light border">En caché de sesión</span>
+            {% endif %}
+            {% if ia_configurada %}
+            <a
+                href="{{ url_for('reportes.index', desde=desde, hasta=hasta, refrescar_ia=1) }}"
+                class="btn btn-sm btn-outline-primary rounded-pill"
+            >
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Regenerar IA
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body px-4 pb-4">
+        {% if analisis_ia %}
+        <div id="reporte-ia-analisis" class="ia-markdown"></div>
+        {% elif error_ia %}
+        <p class="text-danger mb-0">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            {{ error_ia }}
+        </p>
+        {% elif not ia_configurada %}
+        <p class="text-muted mb-0">
+            <i class="bi bi-key me-1"></i>
+            Configurá <code>OPENAI_API_KEY</code> en <code>.env</code> para generar el análisis automático
+            al cargar este reporte.
+        </p>
+        {% else %}
+        <p class="text-muted mb-0">
+            <i class="bi bi-hourglass-split me-1"></i>
+            No se pudo generar el análisis. Usá «Regenerar IA» o revisá la conexión con OpenAI.
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<details class="mb-4">
+    <summary class="btn btn-sm btn-outline-secondary rounded-pill mb-3">
+        Ver detalle por agrupaciones
+    </summary>
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-2 px-3 small fw-semibold text-secondary">
+                    Por estado
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Estado</th>
+                                <th class="text-end">Conteo</th>
+                                <th class="text-end pe-3">%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in filas_estado %}
+                            <tr>
+                                <td class="ps-3">{{ r.estado }}</td>
+                                <td class="text-end">{{ r.conteo }}</td>
+                                <td class="text-end pe-3">{{ r.porcentaje }} %</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-muted ps-3 py-3">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-2 px-3 small fw-semibold text-secondary">
+                    Por especialidad (servicio)
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Especialidad</th>
+                                <th class="text-end">Conteo</th>
+                                <th class="text-end pe-3">%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in filas_especialidad %}
+                            <tr>
+                                <td class="ps-3">{{ r.nombre }}</td>
+                                <td class="text-end">{{ r.conteo }}</td>
+                                <td class="text-end pe-3">{{ r.porcentaje }} %</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-muted ps-3 py-3">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-2 px-3 small fw-semibold text-secondary">
+                    Por mes
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Mes</th>
+                                <th class="text-end">Conteo</th>
+                                <th class="text-end pe-3">Σ acum.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in filas_mes %}
+                            <tr>
+                                <td class="ps-3">{{ r.mes }}</td>
+                                <td class="text-end">{{ r.conteo }}</td>
+                                <td class="text-end pe-3">{{ r.sumatoria_acumulada }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-muted ps-3 py-3">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-2 px-3 small fw-semibold text-secondary">
+                    Top médicos (más reservas)
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Médico</th>
+                                <th class="text-end">Conteo</th>
+                                <th class="text-end pe-3">%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in filas_medico %}
+                            <tr>
+                                <td class="ps-3">{{ r.nombre }}</td>
+                                <td class="text-end">{{ r.conteo }}</td>
+                                <td class="text-end pe-3">{{ r.porcentaje }} %</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-muted ps-3 py-3">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</details>
+
+{% endblock %}
+
+{% block extra_scripts %}
+    <script id="reportes-payload" type="application/json">{{ chart_bundle | tojson }}</script>
+    {% if analisis_ia %}
+    <script id="reporte-ia-text" type="application/json">{{ analisis_ia | tojson }}</script>
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/reportes.js') }}"></script>
+{% endblock %}
