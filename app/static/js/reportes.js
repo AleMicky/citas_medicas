@@ -106,31 +106,48 @@
         },
     });
 
-    new Chart(document.getElementById("chartMensual"), {
-        type: "line",
-        data: {
-            labels: bundle.mensual.labels,
-            datasets: [
-                {
-                    label: "Citas en el mes",
-                    data: bundle.mensual.values,
-                    fill: true,
-                    tension: 0.35,
-                    borderColor: primary,
-                    backgroundColor: primarySoft,
-                    pointRadius: 4,
-                    pointHoverRadius: 6,
+    const principalEl = document.getElementById("chartPrincipal");
+    if (principalEl) {
+        new Chart(principalEl, {
+            type: "line",
+            data: {
+                labels: bundle.mensual.labels,
+                datasets: [
+                    {
+                        label: "Reservas (citas) por mes",
+                        data: bundle.mensual.values,
+                        fill: true,
+                        tension: 0.35,
+                        borderColor: primary,
+                        backgroundColor: primarySoft,
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                    },
+                ],
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    legend: { display: true, position: "top" },
                 },
-            ],
-        },
-        options: {
-            ...commonOptions,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: { precision: 0 },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 },
+                    },
                 },
             },
-        },
-    });
+        });
+    }
+
+    const iaTextEl = document.getElementById("reporte-ia-text");
+    const iaOutEl = document.getElementById("reporte-ia-analisis");
+    if (iaTextEl && iaOutEl && typeof marked !== "undefined") {
+        try {
+            iaOutEl.innerHTML = marked.parse(JSON.parse(iaTextEl.textContent));
+        } catch (e) {
+            /* ignore */
+        }
+    }
 })();

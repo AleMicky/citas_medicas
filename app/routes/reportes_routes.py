@@ -14,3 +14,15 @@ reportes_bp = Blueprint(
 @login_required
 def index():
     return ReportesController.index()
+
+
+@reportes_bp.route("/tendencias")
+@login_required
+def tendencias():
+    return ReportesController.tendencias()
+
+
+@reportes_bp.route("/prediccion")
+@login_required
+def prediccion():
+    return ReportesController.prediccion()

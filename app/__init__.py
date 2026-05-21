@@ -35,6 +35,7 @@ def create_app():
     from app.routes.paciente_routes import pacientes_bp
     from app.routes.cita_routes import citas_bp
     from app.routes.reportes_routes import reportes_bp
+    from app.routes.ia_routes import ia_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(especialidades_bp)
@@ -42,5 +43,6 @@ def create_app():
     app.register_blueprint(pacientes_bp)
     app.register_blueprint(citas_bp)
     app.register_blueprint(reportes_bp)
+    app.register_blueprint(ia_bp)
 
     return app

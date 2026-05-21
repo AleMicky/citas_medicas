@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Reporte 3 — Predicción IA — Citas Médicas
+{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+{% set reporte_activo = 3 %}
+{% include "reportes/_menu.html" %}
+
+<div class="app-page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+    <h1 class="h3 app-page-title mb-0">
+        Reporte 3 – Predicción y Recomendación Inteligente
+    </h1>
+    <a href="{{ url_for('auth.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">
+        <i class="bi bi-arrow-left me-1"></i>
+        Inicio
+    </a>
+</div>
+
+<h2 class="h5 app-section-title text-secondary">
+    <i class="bi bi-cpu me-2"></i>
+    Explicación del modelo utilizado
+</h2>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+    <div class="card-body px-4 py-4">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h3 class="h6 text-primary">
+                    <i class="bi bi-calculator me-2"></i>
+                    Proyección estadística (demanda)
+                </h3>
+                <p class="small text-muted mb-0">
+                    {{ modelo_info.pronostico_estadistico }}
+                    Método aplicado: <strong>{{ pronostico.metodo }}</strong>.
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h3 class="h6 text-primary">
+                    <i class="bi bi-robot me-2"></i>
+                    IA generativa ({{ modelo_info.proveedor }})
+                </h3>
+                <p class="small text-muted mb-1">
+                    Modelo configurado: <code>{{ modelo_info.nombre }}</code>.
+                    {{ modelo_info.ia_generativa }}
+                </p>
+            </div>
+            <div class="col-12">
+                <div class="alert alert-light border small mb-0">
+                    <i class="bi bi-info-circle text-primary me-2"></i>
+                    <strong>Limitaciones:</strong> {{ modelo_info.limitaciones }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 app-section-title text-secondary">
+    <i class="bi bi-graph-up-arrow me-2"></i>
+    Resultado visual — Predicción de demanda
+</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 app-chart-card overflow-hidden border-start border-primary border-4">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">
+                    Histórico vs proyección (próximos 3 meses)
+                </h3>
+                <p class="small text-muted mb-0 mt-1">
+                    Total estimado próximos 3 meses:
+                    <strong>{{ pronostico.total_3_meses }}</strong> reservas
+                </p>
+            </div>
+            <div class="card-body" style="height: 360px;">
+                <canvas id="chartDemanda"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">Clasificación automática de servicios</h3>
+            </div>
+            <div class="card-body" style="height: 280px;">
+                <canvas id="chartClasificacion"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">
+                    <i class="bi bi-shield-exclamation me-2 text-warning"></i>
+                    Detección de riesgos
+                </h3>
+            </div>
+            <div class="card-body px-4">
+                {% for r in datos.riesgos %}
+                <div class="d-flex gap-3 mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                    <span class="rounded-circle p-2 flex-shrink-0
+                        {% if r.nivel == 'alto' %}bg-danger-subtle text-danger
+                        {% elif r.nivel == 'medio' %}bg-warning-subtle text-warning
+                        {% else %}bg-success-subtle text-success{% endif %}">
+                        <i class="bi {{ r.icono }}"></i>
+                    </span>
+                    <div>
+                        <span class="badge rounded-pill mb-1
+                            {% if r.nivel == 'alto' %}text-bg-danger
+                            {% elif r.nivel == 'medio' %}text-bg-warning
+                            {% else %}text-bg-success{% endif %}">
+                            {{ r.nivel|capitalize }}
+                        </span>
+                        <p class="fw-semibold small mb-0">{{ r.titulo }}</p>
+                        <p class="text-muted small mb-0">{{ r.detalle }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">Tabla de clasificación (últimos 12 meses)</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Servicio / especialidad</th>
+                            <th class="text-end">Citas</th>
+                            <th class="pe-4">Clasificación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in datos.clasificacion_servicios %}
+                        <tr>
+                            <td class="ps-4">{{ c.servicio }}</td>
+                            <td class="text-end">{{ c.citas_12m }}</td>
+                            <td class="pe-4">
+                                <span class="badge text-bg-{{ c.badge }}">{{ c.clase }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-muted ps-4 py-3">Sin datos</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 app-section-title text-secondary">
+    <i class="bi bi-lightbulb me-2"></i>
+    Recomendaciones generadas
+</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100 bg-light">
+            <div class="card-header bg-transparent border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">Sugerencias automáticas (reglas del sistema)</h3>
+            </div>
+            <ul class="list-group list-group-flush rounded-bottom-4">
+                {% for rec in datos.recomendaciones_reglas %}
+                <li class="list-group-item bg-transparent border-0 px-4 py-3">
+                    <i class="bi bi-check2-circle text-primary me-2"></i>
+                    {{ rec }}
+                </li>
+                {% else %}
+                <li class="list-group-item bg-transparent text-muted px-4 py-3">
+                    Sin recomendaciones automáticas por ahora.
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <h3 class="h6 mb-0">
+                    <i class="bi bi-robot me-2"></i>
+                    Recomendaciones inteligentes (OpenAI)
+                </h3>
+                {% if ia_configurada %}
+                <a
+                    href="{{ url_for('reportes.prediccion', refrescar_ia=1) }}"
+                    class="btn btn-sm btn-outline-primary rounded-pill"
+                >
+                    Regenerar
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body px-4 pb-4">
+                {% if analisis_ia %}
+                <div id="reporte-ia-analisis" class="ia-markdown"></div>
+                {% elif error_ia %}
+                <p class="text-danger small mb-0">{{ error_ia }}</p>
+                {% elif not ia_configurada %}
+                <p class="text-muted small mb-0">
+                    Configurá <code>OPENAI_API_KEY</code> en <code>.env</code>.
+                </p>
+                {% else %}
+                <p class="text-muted small mb-0">No se pudo generar el análisis.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+    <script id="reportes-payload" type="application/json">{{ chart_bundle | tojson }}</script>
+    {% if analisis_ia %}
+    <script id="reporte-ia-text" type="application/json">{{ analisis_ia | tojson }}</script>
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/reportes-prediccion.js') }}"></script>
+{% endblock %}

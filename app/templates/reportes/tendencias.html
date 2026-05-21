@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Reporte 2 — Tendencias — Citas Médicas
+{% endblock %}
+
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+{% set reporte_activo = 2 %}
+{% include "reportes/_menu.html" %}
+
+<div class="app-page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+    <h1 class="h3 app-page-title mb-0">
+        Reporte 2 – Tendencias y Comportamiento
+    </h1>
+    <a href="{{ url_for('auth.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">
+        <i class="bi bi-arrow-left me-1"></i>
+        Inicio
+    </a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm rounded-4 mb-4 app-form-card overflow-hidden">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <h2 class="h6 mb-0 text-secondary">
+            <i class="bi bi-calendar-range text-primary me-2"></i>
+            Período actual de análisis
+        </h2>
+        <p class="small text-muted mb-0 mt-1">
+            El período anterior se calcula automáticamente con la misma duración
+            ({{ datos.periodo_anterior.desde }} → {{ datos.periodo_anterior.hasta }}).
+        </p>
+    </div>
+    <div class="card-body row g-3 align-items-end px-4 py-4">
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label for="desde" class="form-label fw-medium mb-1">Desde</label>
+            <input type="date" class="form-control rounded-3" id="desde" name="desde" value="{{ desde }}">
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label for="hasta" class="form-label fw-medium mb-1">Hasta</label>
+            <input type="date" class="form-control rounded-3" id="hasta" name="hasta" value="{{ hasta }}">
+        </div>
+        <div class="col-md-4 col-lg-auto d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-funnel me-1"></i>
+                Aplicar
+            </button>
+            <a href="{{ url_for('reportes.tendencias') }}" class="btn btn-outline-secondary rounded-pill">
+                Limpiar
+            </a>
+            <button
+                type="button"
+                class="btn btn-outline-primary rounded-pill"
+                id="btn-ultimo-ano"
+                data-desde="{{ default_desde }}"
+                data-hasta="{{ hoy.isoformat() }}"
+            >
+                Últimos 6 meses
+            </button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+    {% for ins in insights %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100 rounded-4">
+            <div class="card-body">
+                <span class="rounded-3 bg-info-subtle text-info p-2 d-inline-block mb-2">
+                    <i class="bi {{ ins.icono }} fs-5"></i>
+                </span>
+                <p class="text-muted small mb-1">{{ ins.titulo }}</p>
+                <p class="h5 mb-0 fw-semibold">{{ ins.valor }}</p>
+                {% if ins.subvalor %}
+                <p class="small text-info mb-0 mt-1">{{ ins.subvalor }}</p>
+                {% endif %}
+                <p class="text-muted small mb-0 mt-2">{{ ins.descripcion }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 class="h5 app-section-title text-secondary">
+    <i class="bi bi-bar-chart-line me-2"></i>
+    Gráficas comparativas
+</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100 app-chart-card overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">Comparativa de reservas (períodos)</h3>
+            </div>
+            <div class="card-body" style="height: 300px;">
+                <canvas id="chartComparativa"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100 app-chart-card overflow-hidden border-start border-info border-4">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">Tendencia mensual de reservas (período actual)</h3>
+            </div>
+            <div class="card-body" style="height: 300px;">
+                <canvas id="chartTendenciaMensual"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100 app-chart-card overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">Horarios con mayor actividad</h3>
+            </div>
+            <div class="card-body" style="height: 300px;">
+                <canvas id="chartHoras"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100 app-chart-card overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 px-4">
+                <h3 class="h6 mb-0">Pacientes frecuentes (clientes)</h3>
+            </div>
+            <div class="card-body" style="height: 300px;">
+                <canvas id="chartPacientes"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4 app-chart-card overflow-hidden">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <h3 class="h6 mb-0">
+            Servicios (especialidades): período actual vs anterior
+        </h3>
+    </div>
+    <div class="card-body" style="height: 340px;">
+        <canvas id="chartServiciosComparativo"></canvas>
+    </div>
+</div>
+
+<h2 class="h5 app-section-title text-secondary">
+    <i class="bi bi-robot me-2"></i>
+    Interpretación inteligente (IA)
+</h2>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="h6 mb-0 text-secondary">Análisis de tendencias y comportamiento</span>
+        {% if ia_configurada %}
+        <a
+            href="{{ url_for('reportes.tendencias', desde=desde, hasta=hasta, refrescar_ia=1) }}"
+            class="btn btn-sm btn-outline-primary rounded-pill"
+        >
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Regenerar IA
+        </a>
+        {% endif %}
+    </div>
+    <div class="card-body px-4 pb-4">
+        {% if analisis_ia %}
+        <div id="reporte-ia-analisis" class="ia-markdown"></div>
+        {% elif error_ia %}
+        <p class="text-danger mb-0">{{ error_ia }}</p>
+        {% elif not ia_configurada %}
+        <p class="text-muted mb-0">
+            Configurá <code>OPENAI_API_KEY</code> en <code>.env</code> para la interpretación automática.
+        </p>
+        {% else %}
+        <p class="text-muted mb-0">No se pudo generar la interpretación.</p>
+        {% endif %}
+    </div>
+</div>
+
+<details class="mb-4">
+    <summary class="btn btn-sm btn-outline-secondary rounded-pill mb-3">
+        Tablas de detalle
+    </summary>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white small fw-semibold">Pacientes frecuentes</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Paciente</th>
+                                <th class="text-end pe-3">Reservas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in datos.clientes_frecuentes %}
+                            <tr>
+                                <td class="ps-3">{{ r.paciente }}</td>
+                                <td class="text-end pe-3">{{ r.reservas }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="2" class="text-muted ps-3 py-3">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white small fw-semibold">Variación por servicio</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Servicio</th>
+                                <th class="text-end">Actual</th>
+                                <th class="text-end">Anterior</th>
+                                <th class="text-end pe-3">%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in datos.servicios_crecimiento %}
+                            <tr>
+                                <td class="ps-3">{{ s.servicio }}</td>
+                                <td class="text-end">{{ s.periodo_actual }}</td>
+                                <td class="text-end">{{ s.periodo_anterior }}</td>
+                                <td class="text-end pe-3">
+                                    {% if s.variacion_pct is not none %}
+                                    {{ "%+.1f"|format(s.variacion_pct) }} %
+                                    {% else %}—{% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-muted ps-3 py-3">Sin datos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</details>
+
+{% endblock %}
+
+{% block extra_scripts %}
+    <script id="reportes-payload" type="application/json">{{ chart_bundle | tojson }}</script>
+    {% if analisis_ia %}
+    <script id="reporte-ia-text" type="application/json">{{ analisis_ia | tojson }}</script>
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/reportes-tendencias.js') }}"></script>
+{% endblock %}
